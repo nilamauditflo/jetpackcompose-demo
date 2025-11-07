@@ -1,0 +1,90 @@
+@OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    fun AlertDialogPermission(
+        permission: String,
+        onTurnOnClick: () -> Unit,
+        onDismiss: () -> Unit
+    ) {
+        val configuration = LocalConfiguration.current
+        val screenWidth = configuration.screenWidthDp
+
+        // Scale factor based on width — foldables & tablets get slightly larger text
+        val scale=when {
+            screenWidth < 360 -> 0.9f  // small phones
+            screenWidth < 480 -> 1.0f  // regular phones
+            screenWidth < 600 -> 1.1f  // large phones
+            screenWidth < 840 -> 1.2f  // foldables / small tablets
+            else -> 1.3f               // large tablets / desktop
+        }
+
+        AlertDialog(
+            onDismissRequest = onDismiss,
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(min=280.dp,max = 420.dp)
+                .wrapContentHeight()
+               // .widthIn(min = 280.dp, max = 420.dp)
+                .clip(RoundedCornerShape(16.dp)),
+            shape = RoundedCornerShape(16.dp),
+            containerColor = Color.White,
+            tonalElevation = 8.dp,
+            title = {
+                Text(
+                    text = permission,//stringResource(id = R.string.permission_need_alert),
+                    fontSize = (20.sp.value * scale).coerceAtLeast(20.sp.value).sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colorResource(id = R.color.black),
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(id = R.string.collectsLocdata),
+                    fontSize = (15.sp.value * scale).coerceAtLeast(15.sp.value).sp,
+                    color = colorResource(id = R.color.black).copy(alpha = 0.8f),
+                    lineHeight = (20.sp.value * scale).sp,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = onTurnOnClick,
+                    modifier = Modifier
+                        .height(42.dp)
+                        .padding(horizontal = 8.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        backgroundColor = Color(0xFFFB6514),
+                        contentColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = "TURN ON",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = (14.sp.value * scale).coerceAtLeast(14.sp.value).sp
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismiss) {
+                    Text(
+                        text = "NO THANKS",
+                        color = colorResource(id = R.color.black).copy(alpha = 0.7f),
+                        fontWeight = FontWeight.Medium,
+                        fontSize = (14.sp.value * scale).coerceAtLeast(14.sp.value).sp
+                    )
+                }
+            }
+        )
+    }
+
+
+//}
+@Preview
+@Composable
+fun Preview(){
+    AlertDialogPermission(
+        permission = "Permission Required",
+        onTurnOnClick = {}
+    ) {}
+}
